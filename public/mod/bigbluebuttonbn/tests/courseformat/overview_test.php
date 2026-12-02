@@ -418,6 +418,30 @@ final class overview_test extends \advanced_testcase {
     }
 
     /**
+     * Test that the instance type and recordings columns are hidden when recordings are disabled.
+     *
+     * @return void
+     */
+    public function test_get_extra_overview_items_recordings_disabled(): void {
+        $this->resetAfterTest();
+        ['course' => $course, 'instances' => $instances, 'users' => $users] =
+            $this->setup_users_and_activity();
+        ['withoutrecordings' => $instancewa] = $instances;
+        $cm = get_fast_modinfo($course)->get_cm($instancewa->cmid);
+        set_config('bigbluebuttonbn_recordings_enabled', 0);
+
+        // Admin and moderator see both columns with recordings enabled (see test_all_get_extra_overview_items), here neither.
+        foreach ([get_admin(), $users['t3']] as $user) {
+            $this->setUser($user);
+            $items = overviewfactory::create($cm)->get_extra_overview_items();
+            $this->assertNotEmpty($items['opens']);
+            $this->assertNotEmpty($items['closes']);
+            $this->assertEmpty($items['roomtype']);
+            $this->assertEmpty($items['recordings']);
+        }
+    }
+
+    /**
      * Setup users and activity for testing answers retrieval.
      *
      * @param int $groupmode the group mode to use for the course.

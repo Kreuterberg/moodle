@@ -25,6 +25,7 @@ use core\output\local\properties\button;
 use core\url;
 use mod_bigbluebuttonbn\dates;
 use mod_bigbluebuttonbn\instance;
+use mod_bigbluebuttonbn\local\config;
 use mod_bigbluebuttonbn\local\proxy\bigbluebutton_proxy;
 use mod_bigbluebuttonbn\recording;
 
@@ -142,7 +143,8 @@ class overview extends \core_courseformat\activityoverviewbase {
      * @return overviewitem|null An overview item c, or null if the user lacks the required capability.
      */
     private function get_extra_room_type_overview(): ?overviewitem {
-        if (!$this->bigbluebuttonbn->is_moderator()) {
+        // Without recordings the activity form offers no instance type, so the overview does not show it either.
+        if (!$this->bigbluebuttonbn->is_moderator() || !config::recordings_enabled()) {
             return null;
         }
         $typeprofiles = bigbluebutton_proxy::get_instance_type_profiles();
@@ -160,7 +162,7 @@ class overview extends \core_courseformat\activityoverviewbase {
      * @return overviewitem|null An overview item c, or null if the user lacks the required capability.
      */
     private function get_extra_recordings_overview(): ?overviewitem {
-        if (!$this->bigbluebuttonbn->is_moderator()) {
+        if (!$this->bigbluebuttonbn->is_moderator() || !config::recordings_enabled()) {
             return null;
         }
         $content = '-';
